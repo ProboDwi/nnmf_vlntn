@@ -175,6 +175,12 @@
       inset:0;
       width:100%;
       height:100%;
+
+      /* FIX MOBILE CONTROL */
+  touch-action: none;              /* stop scroll/zoom gesture on canvas */
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
     }
 
     .overlay{
@@ -410,6 +416,47 @@
       .dot{ animation:none }
       .shake{ animation:none }
     }
+
+    /* ===== Mobile HUD fix ===== */
+@media (max-width: 520px){
+  .hud{
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: flex-start;
+    padding-top: env(safe-area-inset-top); /* aman buat notch */
+  }
+
+  .pill{
+    font-size: 12px;
+    padding: 8px 10px;
+    max-width: 100%;
+    white-space: normal;      /* boleh turun baris (ini yang penting) */
+  }
+
+  .right{
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px;
+    width: 100%;
+  }
+
+  /* Susun: Caught/Miss tetap 1 baris, timer + bar di bawah */
+  .right .pill:first-child{
+    flex: 1 1 auto;           /* biar bisa mengecil */
+    min-width: 0;
+  }
+
+  .right .pill:nth-child(2){
+    flex: 0 0 auto;
+  }
+
+  .bar{
+    flex: 1 1 100%;
+    width: 100%;
+    height: 10px;
+  }
+}
+
   </style>
 </head>
 
@@ -550,6 +597,8 @@
       canvas.width = Math.floor(W * DPR);
       canvas.height = Math.floor(H * DPR);
       ctx.setTransform(DPR,0,0,DPR,0,0);
+
+      tuneBasketForDevice();
     }
     window.addEventListener("resize", resize);
 
@@ -657,24 +706,57 @@
     // =========================
     const basket = { x:0, y:0, w:120, h:26, targetX:0 };
 
+    function tuneBasketForDevice(){
+  const isMobile = matchMedia("(max-width: 640px)").matches;
+  basket.w = isMobile ? 160 : 120;
+  basket.h = isMobile ? 30 : 26;
+}
+
     function pointerToBasket(clientX){
       const rect = canvas.getBoundingClientRect();
       const x = (clientX - rect.left);
       basket.targetX = clamp(x, 0, W);
     }
 
-    window.addEventListener("pointermove", (e)=>{
-      tx = (e.clientX / window.innerWidth) * 100;
-      ty = (e.clientY / window.innerHeight) * 100;
-      pointerToBasket(e.clientX);
-    }, { passive:true });
+function setBasketFromEvent(e){
+  const rect = canvas.getBoundingClientRect();
+  const x = (e.clientX - rect.left);
+  basket.targetX = clamp(x, 0, W);
+}
 
-    window.addEventListener("pointerdown", (e)=>{
-      if(state.running){
-        const rect = canvas.getBoundingClientRect();
-        spawnBurst(e.clientX - rect.left, e.clientY - rect.top, 20);
-      }
-    }, { passive:true });
+canvas.addEventListener("pointerdown", (e)=>{
+  // biar drag selalu ngikut walau jari keluar sedikit dari canvas
+  canvas.setPointerCapture(e.pointerId);
+
+  // langsung respons saat tap/awal drag
+  setBasketFromEvent(e);
+
+  // efek burst kalau sedang main
+  if(state.running){
+    const rect = canvas.getBoundingClientRect();
+    spawnBurst(e.clientX - rect.left, e.clientY - rect.top, 20);
+  }
+
+  e.preventDefault();
+}, { passive:false });
+
+canvas.addEventListener("pointermove", (e)=>{
+  // update spotlight juga (biar tetap hidup)
+  tx = (e.clientX / window.innerWidth) * 100;
+  ty = (e.clientY / window.innerHeight) * 100;
+
+  setBasketFromEvent(e);
+  e.preventDefault();
+}, { passive:false });
+
+canvas.addEventListener("pointerup", (e)=>{
+  try{ canvas.releasePointerCapture(e.pointerId); }catch{}
+}, { passive:true });
+
+canvas.addEventListener("pointercancel", (e)=>{
+  try{ canvas.releasePointerCapture(e.pointerId); }catch{}
+}, { passive:true });
+
 
     // =========================
     //  Entities
@@ -1189,6 +1271,8 @@ aku tetap milih jadi orang yang nangkepin hatimu—berulang kali.” 💗`;
       resetGame(45,false);
       rebuildSelect();
       requestAnimationFrame(loop);
+
+      tuneBasketForDevice();
     }
     init();
 
