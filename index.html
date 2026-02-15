@@ -1,0 +1,1211 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Catch The Hearts 💘</title>
+  <style>
+    :root{
+      --bg0:#070a17;
+      --bg1:#120b2a;
+      --bg2:#2a0f2d;
+      --hot:#ff2e6a;
+      --pink:#ff5ea8;
+      --soft:#ffd1e6;
+      --cyan:#6bf0ff;
+      --glass: rgba(255,255,255,.10);
+      --stroke: rgba(255,255,255,.18);
+      --shadow: rgba(0,0,0,.45);
+      --txt: rgba(255,255,255,.92);
+      --muted: rgba(255,255,255,.68);
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      overflow:hidden;
+      color:var(--txt);
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Apple Color Emoji","Segoe UI Emoji";
+      background:
+        radial-gradient(1200px 900px at 15% 25%, rgba(255,94,168,.20), transparent 60%),
+        radial-gradient(900px 720px at 90% 35%, rgba(255,46,106,.18), transparent 55%),
+        radial-gradient(900px 700px at 60% 90%, rgba(107,240,255,.10), transparent 55%),
+        linear-gradient(120deg, var(--bg0), var(--bg1) 45%, var(--bg2));
+    }
+
+    .aurora{
+      position:fixed; inset:-35%;
+      background: conic-gradient(from 240deg,
+        rgba(255,94,168,.18),
+        rgba(107,240,255,.10),
+        rgba(255,46,106,.16),
+        rgba(255,255,255,.06),
+        rgba(255,94,168,.18));
+      filter: blur(44px);
+      opacity:.9;
+      animation: aurora 18s ease-in-out infinite alternate;
+      pointer-events:none;
+    }
+    @keyframes aurora{
+      0%{transform:translate3d(-3%,-2%,0) rotate(-10deg) scale(1.05)}
+      100%{transform:translate3d(3%,2%,0) rotate(16deg) scale(1.2)}
+    }
+
+    .grid{
+      position:fixed; inset:0; pointer-events:none;
+      background-image:
+        linear-gradient(to right, rgba(255,255,255,.05) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255,255,255,.05) 1px, transparent 1px);
+      background-size: 54px 54px;
+      mask-image: radial-gradient(ellipse at center, black 35%, transparent 70%);
+      opacity:.32;
+    }
+
+    .spot{
+      position:fixed; inset:0; pointer-events:none;
+      background: radial-gradient(420px 320px at var(--mx,50%) var(--my,50%),
+        rgba(255,255,255,.10), transparent 60%);
+      mix-blend-mode: screen;
+      opacity:.9;
+      filter: blur(1px);
+    }
+
+    .stage{
+      position:relative;
+      height:100%;
+      display:grid;
+      place-items:center;
+      padding: 22px;
+      z-index:2;
+    }
+
+    .shell{
+      width:min(980px, 94vw);
+      height:min(640px, 84vh);
+      border-radius: 30px;
+      background: linear-gradient(180deg, rgba(255,255,255,.10), rgba(255,255,255,.05));
+      border:1px solid var(--stroke);
+      box-shadow:
+        0 24px 90px rgba(0,0,0,.45),
+        0 0 90px rgba(255,94,168,.10);
+      backdrop-filter: blur(16px);
+      overflow:hidden;
+      position:relative;
+      transform-style: preserve-3d;
+    }
+
+    .topGlow{
+      position:absolute; inset:0 0 auto 0;
+      height: 76px;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,.12), transparent);
+      opacity:.7;
+      mask-image: radial-gradient(80% 120% at 50% 0%, black 40%, transparent 80%);
+      pointer-events:none;
+    }
+
+    .hud{
+      position:absolute;
+      top: 14px; left: 14px; right: 14px;
+      display:flex;
+      gap: 10px;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 10;
+      pointer-events:none;
+    }
+
+    .pill{
+      pointer-events:none;
+      display:inline-flex;
+      align-items:center;
+      gap:10px;
+      padding: 10px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,.20);
+      background: rgba(0,0,0,.18);
+      box-shadow: 0 14px 42px rgba(0,0,0,.25);
+      font-size: 13px;
+      letter-spacing:.2px;
+      user-select:none;
+      white-space:nowrap;
+    }
+
+    .pill b{font-weight:900}
+    .dot{
+      width:10px;height:10px;border-radius:50%;
+      background: radial-gradient(circle at 30% 30%, #fff, var(--pink));
+      box-shadow: 0 0 18px rgba(255,94,168,.6);
+      animation: pulse 1.8s ease-in-out infinite;
+    }
+    @keyframes pulse{
+      0%,100%{ transform:scale(.9); opacity:.75;}
+      50%{ transform:scale(1.25); opacity:1;}
+    }
+
+    .right{
+      display:flex; gap:10px; align-items:center;
+    }
+
+    .bar{
+      width: 180px;
+      height: 12px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.10);
+      border: 1px solid rgba(255,255,255,.16);
+      overflow:hidden;
+      box-shadow: inset 0 0 0 1px rgba(0,0,0,.08);
+    }
+    .bar > i{
+      display:block; height:100%;
+      width: 100%;
+      background: linear-gradient(90deg, rgba(255,94,168,.65), rgba(107,240,255,.35));
+      filter: drop-shadow(0 0 12px rgba(255,94,168,.25));
+      transform-origin:left center;
+      transform: scaleX(1);
+    }
+
+    .game{
+      position:absolute;
+      inset:0;
+      padding-top: 70px;
+    }
+    canvas#c{
+      position:absolute;
+      inset:0;
+      width:100%;
+      height:100%;
+    }
+
+    .overlay{
+      position:absolute; inset:0;
+      display:grid;
+      place-items:center;
+      background: radial-gradient(900px 520px at 50% 30%, rgba(255,255,255,.08), transparent 55%),
+                  rgba(0,0,0,.10);
+      z-index: 20;
+      backdrop-filter: blur(8px);
+    }
+
+    .panel{
+      width:min(720px, 92%);
+      border-radius: 28px;
+      border:1px solid rgba(255,255,255,.18);
+      background: linear-gradient(180deg, rgba(0,0,0,.22), rgba(0,0,0,.10));
+      box-shadow: 0 26px 90px rgba(0,0,0,.42);
+      padding: 22px 20px;
+      position:relative;
+      overflow:hidden;
+    }
+
+    .panel:before{
+      content:"";
+      position:absolute; inset:-2px;
+      background:
+        radial-gradient(650px 220px at 20% 15%, rgba(255,94,168,.25), transparent 60%),
+        radial-gradient(560px 240px at 85% 20%, rgba(107,240,255,.14), transparent 60%);
+      filter: blur(10px);
+      opacity:.9;
+      pointer-events:none;
+    }
+
+    .panel > *{ position:relative; z-index:2; }
+
+    h1{
+      margin: 8px 0 8px;
+      font-size: clamp(32px, 4.6vw, 54px);
+      line-height: 1.05;
+      letter-spacing: -0.03em;
+      text-shadow:
+        0 0 16px rgba(255,94,168,.35),
+        0 0 50px rgba(255,46,106,.18),
+        0 0 70px rgba(107,240,255,.10);
+    }
+
+    .sub{
+      margin:0 0 14px;
+      color: rgba(255,255,255,.90);
+      font-size: clamp(14px, 1.9vw, 18px);
+      line-height:1.6;
+      max-width: 62ch;
+    }
+
+    .row{
+      display:flex; flex-wrap:wrap; gap:10px; align-items:center;
+      margin-top: 12px;
+    }
+
+    .btn{
+      appearance:none;
+      border:1px solid rgba(255,255,255,.24);
+      background: rgba(255,255,255,.10);
+      color:#fff;
+      padding: 12px 14px;
+      border-radius: 16px;
+      cursor:pointer;
+      font-weight: 800;
+      letter-spacing:.2px;
+      transition: transform .18s ease, box-shadow .18s ease, background .18s ease;
+      user-select:none;
+    }
+    .btn:hover{ transform: translateY(-1px); background: rgba(255,255,255,.14); box-shadow: 0 16px 42px rgba(0,0,0,.25); }
+    .btn:active{ transform: translateY(1px) scale(.99); }
+
+    .btn.primary{
+      border-color: rgba(255,94,168,.55);
+      background: linear-gradient(135deg, rgba(255,94,168,.34), rgba(255,46,106,.22));
+      box-shadow: 0 20px 60px rgba(255,46,106,.14);
+    }
+
+    .tips{
+      margin-top: 10px;
+      font-size: 12.5px;
+      color: var(--muted);
+      line-height:1.6;
+    }
+
+    .end{
+      position:absolute; inset:0;
+      display:none;
+      place-items:center;
+      z-index: 30;
+      background: radial-gradient(900px 520px at 50% 30%, rgba(255,255,255,.10), transparent 55%),
+                  rgba(0,0,0,.14);
+      backdrop-filter: blur(10px);
+    }
+    .end.show{ display:grid; }
+
+    .scoreBig{
+      font-size: clamp(34px, 5vw, 64px);
+      font-weight: 950;
+      letter-spacing: -0.02em;
+      margin: 6px 0 10px;
+    }
+
+    .tag{
+      display:inline-flex; gap:8px; align-items:center;
+      padding: 9px 12px;
+      border-radius: 999px;
+      border:1px solid rgba(255,255,255,.20);
+      background: rgba(0,0,0,.16);
+      color: rgba(255,255,255,.88);
+      font-size: 13px;
+    }
+
+    .shake{ animation: shake .22s ease-in-out 1; }
+    @keyframes shake{
+      0%{ transform: translate3d(0,0,0); }
+      25%{ transform: translate3d(-6px,2px,0); }
+      55%{ transform: translate3d(5px,-2px,0); }
+      100%{ transform: translate3d(0,0,0); }
+    }
+
+    /* ===== Message Modal ===== */
+    .modal{
+  position:absolute; inset:0;
+  display:none;
+  place-items:center;
+  z-index: 40;
+
+  /* lebih gelap + lebih jelas */
+  background:
+    radial-gradient(900px 520px at 50% 30%, rgba(255,94,168,.10), transparent 60%),
+    rgba(0,0,0,.72);
+
+  /* blur lebih kuat biar konten belakang “hilang” */
+  backdrop-filter: blur(18px) saturate(120%);
+  -webkit-backdrop-filter: blur(18px) saturate(120%);
+}
+
+    .modal.show{ display:grid; }
+
+    .modalCard{
+  width:min(760px, 94%);
+  border-radius: 26px;
+  border:1px solid rgba(255,255,255,.22);
+
+  /* lebih solid biar teks jelas */
+  background: linear-gradient(180deg, rgba(10,10,18,.92), rgba(10,10,18,.78));
+
+  box-shadow:
+    0 40px 140px rgba(0,0,0,.75),
+    0 0 60px rgba(255,94,168,.12);
+  overflow:hidden;
+  position:relative;
+}
+
+    .modalCard:before{
+      content:"";
+      position:absolute; inset:-2px;
+      background:
+        radial-gradient(650px 240px at 20% 15%, rgba(255,94,168,.25), transparent 60%),
+        radial-gradient(620px 260px at 85% 20%, rgba(107,240,255,.14), transparent 60%);
+      filter: blur(12px);
+      opacity:.9;
+      pointer-events:none;
+    }
+    .modalHead{
+      position:relative;
+      padding: 16px 16px 12px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      border-bottom: 1px solid rgba(255,255,255,.12);
+    }
+    .modalTitle{
+      font-weight:950;
+      letter-spacing:-0.02em;
+      font-size: 16px;
+      display:flex;
+      align-items:center;
+      gap:10px;
+    }
+    .modalBody{
+      position:relative;
+      padding: 14px 16px 16px;
+      display:grid;
+      gap:12px;
+    }
+    .pickerRow{
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px;
+      align-items:center;
+    }
+    select{
+      width:min(420px,100%);
+      padding: 11px 12px;
+      border-radius: 14px;
+      border:1px solid rgba(255,255,255,.18);
+      background: rgba(255,255,255,.08);
+      color:#fff;
+      outline:none;
+      font-weight:700;
+    }
+    option{ color:#111; }
+    .msgBox{
+  border-radius: 18px;
+  border:1px solid rgba(255,255,255,.16);
+
+  /* background lebih gelap + kontras */
+  background: rgba(0,0,0,.42);
+
+  padding: 14px 14px;
+  line-height: 1.7;
+  color: rgba(255,255,255,.96);
+  min-height: 120px;
+  white-space: pre-wrap;
+
+  box-shadow: inset 0 0 0 1px rgba(0,0,0,.25);
+}
+
+    .small{
+      font-size: 12.5px;
+      color: rgba(255,255,255,.70);
+    }
+
+    @media (prefers-reduced-motion: reduce){
+      .aurora{ animation:none }
+      .dot{ animation:none }
+      .shake{ animation:none }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="aurora"></div>
+  <div class="grid"></div>
+  <div class="spot" id="spot"></div>
+
+  <div class="stage">
+    <div class="shell" id="shell">
+      <div class="topGlow"></div>
+
+      <div class="hud">
+        <div class="pill">
+          <span class="dot"></span>
+          <span><b id="modeText">READY</b> • Score: <b id="scoreText">0</b> • Combo: <b id="comboText">0</b></span>
+        </div>
+
+        <div class="right">
+          <div class="pill">💗 Caught: <b id="caughtText">0</b> • Miss: <b id="missText">0</b></div>
+          <div class="pill">⏳ <b id="timeText">45</b>s</div>
+          <div class="bar" aria-label="time bar"><i id="timeBar"></i></div>
+        </div>
+      </div>
+
+      <div class="game">
+        <canvas id="c"></canvas>
+      </div>
+
+      <!-- Home -->
+      <div class="overlay" id="intro">
+        <div class="panel">
+          <div class="tag">🎮 Catch The Hearts • Edisi Valentine</div>
+          <h1 id="homeTitle">Untuk Nina Nurani Mina Fitri 💘</h1>
+          <p class="sub" id="homeSub">
+            Tangkap hati yang jatuh pakai <b>keranjang cinta</b>. Jaga <b>combo</b> biar skor makin “meledak”.
+            Kalau kamu dapat <b>GOLD heart</b> kamu dapat <b>slow-mo</b> sebentar (biar dramatis 😌).
+          </p>
+
+          <div class="row">
+            <button class="btn primary" id="btnStart">Mulai Game ✨</button>
+            <button class="btn" id="btnPractice">Latihan 10 Detik</button>
+            <button class="btn" id="btnMsgsHome">Pesan Ucapan Valentine 💌</button>
+          </div>
+
+          <div class="tips">
+            Kontrol: <b>mouse / touch</b> untuk geser keranjang. Klik/tap saat bermain = “spark burst”.<br/>
+            Target: capai skor setinggi mungkin dalam <b>45 detik</b>.
+          </div>
+        </div>
+      </div>
+
+      <!-- End -->
+      <div class="end" id="end">
+        <div class="panel">
+          <div class="tag">🏁 Finish • Love Result</div>
+          <div class="scoreBig" id="finalScore">0</div>
+          <p class="sub" id="finalMsg"></p>
+          <div class="row">
+            <button class="btn primary" id="btnRestart">Main Lagi 💞</button>
+            <button class="btn" id="btnHome">Kembali ke Home 🏠</button>
+            <button class="btn" id="btnShare">Copy Pesan Romantis 📋</button>
+          </div>
+          <div class="tips" id="stats"></div>
+        </div>
+      </div>
+
+      <!-- Message Modal -->
+      <div class="modal" id="msgModal" aria-hidden="true">
+        <div class="modalCard" role="dialog" aria-modal="true" aria-label="Pesan Valentine">
+          <div class="modalHead">
+            <div class="modalTitle">💌 Pesan Ucapan Valentine</div>
+            <button class="btn" id="btnCloseModal">Tutup ✖</button>
+          </div>
+          <div class="modalBody">
+            <div class="pickerRow">
+              <select id="msgSelect" aria-label="Pilih pesan"></select>
+              <button class="btn primary" id="btnCopyMsg">Copy Pesan ✅</button>
+              <button class="btn" id="btnRandomMsg">Acak ✨</button>
+            </div>
+            <div class="msgBox" id="msgBox"></div>
+            <!-- <div class="small">Tip: kamu bisa edit isi pesan di kode JS bagian <b>MESSAGES</b>.</div> -->
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    // =========================
+    //  Nama pasangan (tanpa &)
+    // =========================
+    const COUPLE_NAME = "Nina Nurani Mina Fitri";
+
+    // =========================
+    //  Valentine messages
+    // =========================
+    function buildMessages(){
+      return [
+        `Selamat Hari Valentine, ${COUPLE_NAME} 💘\nSemoga hari ini manisnya nempel sampai besok-besok. Dan kalau ada yang kurang manis… biar aku yang nambahin. 💗`,
+        `Untuk ${COUPLE_NAME} ✨\nKalau cinta itu tempat, semoga kita selalu punya “rumah” yang bikin hati tenang. Selamat Valentine! 🏡💞`,
+        `Happy Valentine 💌\n${COUPLE_NAME}, terima kasih sudah jadi alasan kenapa hal kecil bisa terasa istimewa. 🌙💗`,
+        `Valentine ini aku cuma mau bilang:\n${COUPLE_NAME}, kamu itu versi terbaik dari “pulang”. 🥺💞`,
+        `Untuk ${COUPLE_NAME} 💗\nKalau rindu bisa dikirim, mungkin udah satu truk penuh sampai depan rumah. Selamat Valentine! 🚚💘`,
+        `Selamat Hari Valentine 🌹\n${COUPLE_NAME}, semoga hubungan kita selalu lembut, kuat, dan saling memilih—setiap hari. 💞`,
+        `Valentine vibes ✨\n${COUPLE_NAME}, yang paling romantis itu konsisten saling jaga. 🤍`,
+        `Untuk ${COUPLE_NAME} 💘\nAku doakan kita makin bahagia, makin dekat, dan makin “klik”—kayak combo di game ini 😄💗`,
+      ];
+    }
+
+    // =========================
+    //  Spotlight follow pointer
+    // =========================
+    const spot = document.getElementById("spot");
+    let tx=50, ty=50, cx=50, cy=50;
+    function spotAnim(){
+      cx += (tx - cx)*0.12;
+      cy += (ty - cy)*0.12;
+      spot.style.setProperty("--mx", cx + "%");
+      spot.style.setProperty("--my", cy + "%");
+      requestAnimationFrame(spotAnim);
+    }
+    spotAnim();
+
+    // =========================
+    //  Canvas setup
+    // =========================
+    const shell = document.getElementById("shell");
+    const canvas = document.getElementById("c");
+    const ctx = canvas.getContext("2d", { alpha:true });
+
+    let DPR = 1, W = 0, H = 0;
+    function resize(){
+      DPR = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      W = rect.width; H = rect.height;
+      canvas.width = Math.floor(W * DPR);
+      canvas.height = Math.floor(H * DPR);
+      ctx.setTransform(DPR,0,0,DPR,0,0);
+    }
+    window.addEventListener("resize", resize);
+
+    // =========================
+    //  HUD elements
+    // =========================
+    const modeText = document.getElementById("modeText");
+    const scoreText = document.getElementById("scoreText");
+    const comboText = document.getElementById("comboText");
+    const caughtText = document.getElementById("caughtText");
+    const missText = document.getElementById("missText");
+    const timeText = document.getElementById("timeText");
+    const timeBar = document.getElementById("timeBar");
+
+    // Intro/End
+    const intro = document.getElementById("intro");
+    const end = document.getElementById("end");
+    const finalScore = document.getElementById("finalScore");
+    const finalMsg = document.getElementById("finalMsg");
+    const stats = document.getElementById("stats");
+
+    // Buttons
+    const btnStart = document.getElementById("btnStart");
+    const btnPractice = document.getElementById("btnPractice");
+    const btnRestart = document.getElementById("btnRestart");
+    const btnShare = document.getElementById("btnShare");
+    const btnHome = document.getElementById("btnHome");
+    const btnMsgsHome = document.getElementById("btnMsgsHome");
+
+    // Modal nodes
+    const msgModal = document.getElementById("msgModal");
+    const btnCloseModal = document.getElementById("btnCloseModal");
+    const msgSelect = document.getElementById("msgSelect");
+    const msgBox = document.getElementById("msgBox");
+    const btnCopyMsg = document.getElementById("btnCopyMsg");
+    const btnRandomMsg = document.getElementById("btnRandomMsg");
+
+    let MESSAGES = buildMessages();
+
+    function openModal(){
+      msgModal.classList.add("show");
+      msgModal.setAttribute("aria-hidden","false");
+      const idx = msgSelect.selectedIndex >= 0 ? msgSelect.selectedIndex : 0;
+      msgBox.textContent = MESSAGES[idx] || MESSAGES[0] || "";
+    }
+    function closeModal(){
+      msgModal.classList.remove("show");
+      msgModal.setAttribute("aria-hidden","true");
+    }
+    function rebuildSelect(){
+      MESSAGES = buildMessages();
+      msgSelect.innerHTML = "";
+      MESSAGES.forEach((m, i)=>{
+        const firstLine = m.split("\n")[0].slice(0, 48);
+        const opt = document.createElement("option");
+        opt.value = String(i);
+        opt.textContent = `${i+1}. ${firstLine}${firstLine.length>=48 ? "…" : ""}`;
+        msgSelect.appendChild(opt);
+      });
+      msgSelect.selectedIndex = 0;
+      msgBox.textContent = MESSAGES[0] || "";
+    }
+
+    msgModal.addEventListener("pointerdown", (e)=>{
+      if(e.target === msgModal) closeModal();
+    });
+    btnCloseModal.addEventListener("click", closeModal);
+
+    msgSelect.addEventListener("change", ()=>{
+      const idx = msgSelect.selectedIndex;
+      msgBox.textContent = MESSAGES[idx] || "";
+    });
+
+    btnRandomMsg.addEventListener("click", ()=>{
+      const idx = (Math.random() * MESSAGES.length) | 0;
+      msgSelect.selectedIndex = idx;
+      msgBox.textContent = MESSAGES[idx];
+    });
+
+    btnCopyMsg.addEventListener("click", async ()=>{
+      try{
+        await navigator.clipboard.writeText(msgBox.textContent);
+        btnCopyMsg.textContent = "Copied! ✅";
+        setTimeout(()=>btnCopyMsg.textContent="Copy Pesan ✅", 1100);
+      }catch{
+        alert(msgBox.textContent);
+      }
+    });
+
+    // =========================
+    //  Game constants
+    // =========================
+    const rand = (a,b)=>Math.random()*(b-a)+a;
+    const clamp = (v,a,b)=>Math.max(a, Math.min(b,v));
+
+    const COLORS = {
+      pink:  ["rgba(255,94,168,0.95)", "rgba(255,46,106,0.90)"],
+      soft:  ["rgba(255,209,230,0.95)", "rgba(255,94,168,0.80)"],
+      cyan:  ["rgba(107,240,255,0.45)", "rgba(255,94,168,0.65)"],
+      gold:  ["rgba(255,244,200,0.98)", "rgba(255,184,72,0.92)"]
+    };
+
+    // =========================
+    //  Input / basket
+    // =========================
+    const basket = { x:0, y:0, w:120, h:26, targetX:0 };
+
+    function pointerToBasket(clientX){
+      const rect = canvas.getBoundingClientRect();
+      const x = (clientX - rect.left);
+      basket.targetX = clamp(x, 0, W);
+    }
+
+    window.addEventListener("pointermove", (e)=>{
+      tx = (e.clientX / window.innerWidth) * 100;
+      ty = (e.clientY / window.innerHeight) * 100;
+      pointerToBasket(e.clientX);
+    }, { passive:true });
+
+    window.addEventListener("pointerdown", (e)=>{
+      if(state.running){
+        const rect = canvas.getBoundingClientRect();
+        spawnBurst(e.clientX - rect.left, e.clientY - rect.top, 20);
+      }
+    }, { passive:true });
+
+    // =========================
+    //  Entities
+    // =========================
+    const hearts = [];
+    const sparks = [];
+    const stars = [];
+    const trails = [];
+
+    function spawnStarField(){
+      stars.length = 0;
+      const n = Math.floor((W*H)/18000);
+      for(let i=0;i<n;i++){
+        stars.push({
+          x: rand(0,W), y: rand(0,H),
+          r: rand(0.6, 1.6),
+          a: rand(0.25, 0.85),
+          tw: rand(0.002, 0.008),
+          ph: rand(0, Math.PI*2)
+        });
+      }
+    }
+
+    function spawnHeart(kind="pink"){
+      const size = rand(14, 26) * (kind==="gold" ? 1.06 : 1);
+      const speed = rand(90, 160) * (kind==="gold" ? 0.92 : 1);
+      hearts.push({
+        kind,
+        x: rand(26, W-26),
+        y: -40,
+        vy: speed,
+        vx: rand(-18, 18),
+        rot: rand(0, Math.PI*2),
+        vr: rand(-2.2, 2.2),
+        s: size
+      });
+    }
+
+    function spawnBurst(x,y,count=18, tint="rgba(255,242,247,"){
+      for(let i=0;i<count;i++){
+        sparks.push({
+          x,y,
+          vx: rand(-180,180),
+          vy: rand(-240,-60),
+          g: rand(380,520),
+          r: rand(1.2, 3.2),
+          a: rand(0.6, 1),
+          life: rand(0.35, 0.8),
+          t: 0,
+          tint
+        });
+      }
+    }
+
+    function spawnTrail(x,y){
+      trails.push({
+        x,y, r: rand(8, 14),
+        a: rand(0.14, 0.26),
+        life: rand(0.25, 0.45),
+        t:0
+      });
+    }
+
+    // =========================
+    //  Game state
+    // =========================
+    const state = {
+      running:false,
+      practice:false,
+      duration:45,
+      tLeft:45,
+      spawnTimer:0,
+      spawnRate:0.33,
+      score:0,
+      combo:0,
+      caught:0,
+      miss:0,
+      slowMo:0,
+      perfect:0,
+      lastCatchTime:0,
+      difficulty:1,
+      shake:0
+    };
+
+    function resetGame(seconds, practice=false){
+      state.running = false;
+      state.practice = practice;
+      state.duration = seconds;
+      state.tLeft = seconds;
+      state.spawnTimer = 0;
+      state.spawnRate = practice ? 0.42 : 0.33;
+      state.score = 0;
+      state.combo = 0;
+      state.caught = 0;
+      state.miss = 0;
+      state.slowMo = 0;
+      state.perfect = 0;
+      state.lastCatchTime = 0;
+      state.difficulty = 1;
+      state.shake = 0;
+
+      hearts.length = 0;
+      sparks.length = 0;
+      trails.length = 0;
+
+      modeText.textContent = practice ? "PRACTICE" : "READY";
+      updateHUD();
+    }
+
+    function updateHUD(){
+      scoreText.textContent = Math.floor(state.score);
+      comboText.textContent = state.combo;
+      caughtText.textContent = state.caught;
+      missText.textContent = state.miss;
+      timeText.textContent = Math.ceil(state.tLeft);
+      timeBar.style.transform = `scaleX(${clamp(state.tLeft/state.duration,0,1)})`;
+    }
+
+    // =========================
+    //  Drawing helpers
+    // =========================
+    function drawHeart(x,y,s,rot, kind){
+      ctx.save();
+      ctx.translate(x,y);
+      ctx.rotate(rot);
+
+      const glow = kind==="gold" ? "rgba(255,200,80,0.18)" :
+                   kind==="cyan" ? "rgba(107,240,255,0.12)" :
+                   "rgba(255,94,168,0.16)";
+      ctx.shadowColor = glow;
+      ctx.shadowBlur = 18;
+
+      ctx.beginPath();
+      const k = s/10;
+      ctx.moveTo(0, 3*k);
+      ctx.bezierCurveTo(0, 0, -10*k, 0, -10*k, 7*k);
+      ctx.bezierCurveTo(-10*k, 12*k, 0, 14.5*k, 0, 18*k);
+      ctx.bezierCurveTo(0, 14.5*k, 10*k, 12*k, 10*k, 7*k);
+      ctx.bezierCurveTo(10*k, 0, 0, 0, 0, 3*k);
+      ctx.closePath();
+
+      const pal =
+        kind==="gold" ? COLORS.gold :
+        kind==="cyan" ? COLORS.cyan :
+        kind==="soft" ? COLORS.soft :
+        COLORS.pink;
+
+      const g = ctx.createLinearGradient(-s*0.6,-s*0.6,s*0.6,s*0.8);
+      g.addColorStop(0, pal[0]);
+      g.addColorStop(1, pal[1]);
+      ctx.fillStyle = g;
+      ctx.fill();
+
+      ctx.shadowBlur = 0;
+      ctx.globalAlpha = 0.18;
+      ctx.fillStyle = "white";
+      ctx.beginPath();
+      ctx.ellipse(-s*0.12, s*0.05, s*0.18, s*0.12, -0.6, 0, Math.PI*2);
+      ctx.fill();
+
+      ctx.restore();
+      ctx.globalAlpha = 1;
+    }
+
+    function drawBasket(){
+      const x = basket.x, y = basket.y;
+      const w = basket.w, h = basket.h;
+
+      ctx.save();
+      ctx.translate(x,y);
+
+      ctx.shadowColor = "rgba(255,94,168,0.20)";
+      ctx.shadowBlur = 22;
+
+      const r = 16;
+      ctx.beginPath();
+      ctx.moveTo(-w/2 + r, 0);
+      ctx.lineTo(w/2 - r, 0);
+      ctx.quadraticCurveTo(w/2, 0, w/2, r);
+      ctx.lineTo(w/2, h);
+      ctx.lineTo(-w/2, h);
+      ctx.lineTo(-w/2, r);
+      ctx.quadraticCurveTo(-w/2, 0, -w/2 + r, 0);
+      ctx.closePath();
+
+      const g = ctx.createLinearGradient(-w/2,0,w/2,h);
+      g.addColorStop(0, "rgba(255,255,255,0.16)");
+      g.addColorStop(1, "rgba(255,255,255,0.06)");
+      ctx.fillStyle = g;
+      ctx.fill();
+
+      ctx.shadowBlur = 0;
+      ctx.strokeStyle = "rgba(255,255,255,0.20)";
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(-w/2 + r, 2);
+      ctx.lineTo(w/2 - r, 2);
+      ctx.strokeStyle = "rgba(255,209,230,0.35)";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.save();
+      ctx.translate(0, h*0.10);
+      drawHeart(0, 0, 14, Math.PI/4, "soft");
+      ctx.restore();
+
+      ctx.restore();
+    }
+
+    function drawBackground(dt){
+      for(const s of stars){
+        s.ph += s.tw * (dt*60);
+        const a = s.a * (0.65 + 0.35*Math.sin(s.ph));
+        ctx.globalAlpha = a;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI*2);
+        ctx.fillStyle = "rgba(255,255,255,0.9)";
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    // =========================
+    //  Collisions
+    // =========================
+    function catchCheck(h){
+      const bx = basket.x;
+      const by = basket.y;
+      const bw = basket.w;
+      const bh = basket.h;
+
+      const hx = h.x, hy = h.y;
+      const r = h.s * 0.6;
+
+      const left = bx - bw/2;
+      const right = bx + bw/2;
+      const top = by - bh*0.35;
+      const bottom = by + bh;
+
+      return (hx + r > left && hx - r < right && hy + r > top && hy - r < bottom);
+    }
+
+    function scoreFor(kind){
+      if(kind==="gold") return 180;
+      if(kind==="cyan") return 120;
+      if(kind==="soft") return 90;
+      return 70;
+    }
+
+    function onCatch(h, nowSec){
+      state.caught++;
+      state.combo++;
+      state.perfect++;
+      state.lastCatchTime = nowSec;
+
+      let base = scoreFor(h.kind);
+      const comboMul = 1 + Math.min(state.combo, 20) * 0.06;
+      const perfectMul = 1 + Math.min(state.perfect, 18) * 0.03;
+      state.score += base * comboMul * perfectMul;
+
+      spawnBurst(h.x, h.y, h.kind==="gold" ? 34 : 22);
+
+      if(h.kind==="gold"){
+        state.slowMo = 2.2;
+        state.shake = 1;
+      } else if(state.combo % 10 === 0){
+        state.shake = 1;
+      }
+    }
+
+    function onMiss(h){
+      state.miss++;
+      state.combo = 0;
+      state.perfect = 0;
+      state.score = Math.max(0, state.score - 40);
+      spawnBurst(h.x, H-20, 10, "rgba(255,150,170,");
+      state.shake = 1;
+    }
+
+    function updateDifficulty(){
+      const progress = 1 - (state.tLeft / state.duration);
+      state.difficulty = 1 + progress * 0.85;
+      state.spawnRate = (state.practice ? 0.42 : 0.33) / (0.9 + progress*0.75);
+    }
+
+    // =========================
+    //  Main loop
+    // =========================
+    let last = performance.now();
+    function loop(t){
+      const dtRaw = (t - last) / 1000;
+      last = t;
+
+      const slowFactor = state.slowMo > 0 ? 0.55 : 1;
+      const dt = dtRaw * slowFactor;
+      if(state.slowMo > 0) state.slowMo = Math.max(0, state.slowMo - dtRaw);
+
+      ctx.clearRect(0,0,W,H);
+      drawBackground(dtRaw);
+
+      basket.x += (basket.targetX - basket.x) * 0.18;
+      basket.y = H - 42;
+
+      for(let i=trails.length-1;i>=0;i--){
+        const p = trails[i];
+        p.t += dtRaw;
+        const k = p.t / p.life;
+        const a = p.a * (1 - k);
+        ctx.globalAlpha = a;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r*(1+0.6*k), 0, Math.PI*2);
+        ctx.fillStyle = "rgba(255,242,247,0.9)";
+        ctx.fill();
+        ctx.globalAlpha = 1;
+        if(p.t >= p.life) trails.splice(i,1);
+      }
+
+      for(let i=hearts.length-1;i>=0;i--){
+        const h = hearts[i];
+        h.y += h.vy * dt * state.difficulty;
+        h.x += h.vx * dt;
+        h.rot += h.vr * dt;
+        h.x += Math.sin((t/1000)*1.6 + i) * 0.18;
+
+        if(h.x < 18) { h.x = 18; h.vx *= -0.6; }
+        if(h.x > W-18) { h.x = W-18; h.vx *= -0.6; }
+
+        drawHeart(h.x, h.y, h.s, h.rot, h.kind);
+
+        const nowSec = (performance.now()/1000);
+        if(state.running && catchCheck(h)){
+          onCatch(h, nowSec);
+          hearts.splice(i,1);
+          continue;
+        }
+
+        if(h.y > H + 60){
+          if(state.running) onMiss(h);
+          hearts.splice(i,1);
+        }
+      }
+
+      for(let i=sparks.length-1;i>=0;i--){
+        const p = sparks[i];
+        p.t += dt;
+        p.vy += p.g * dt;
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.a *= 0.985;
+
+        ctx.globalAlpha = p.a;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI*2);
+        ctx.fillStyle = p.tint + (p.a.toFixed(3)) + ")";
+        ctx.fill();
+        ctx.globalAlpha = 1;
+
+        if(p.t > p.life || p.a < 0.03) sparks.splice(i,1);
+      }
+
+      spawnTrail(basket.x + rand(-10,10), basket.y + rand(-6,6));
+      drawBasket();
+
+      if(state.running){
+        state.tLeft = Math.max(0, state.tLeft - dtRaw);
+        updateDifficulty();
+
+        state.spawnTimer += dtRaw;
+        while(state.spawnTimer >= state.spawnRate){
+          state.spawnTimer -= state.spawnRate;
+
+          const p = Math.random();
+          let kind = "pink";
+          const progress = 1 - (state.tLeft / state.duration);
+          const goldChance = 0.035 + progress*0.03;
+          const cyanChance = 0.10 + progress*0.05;
+          const softChance = 0.18;
+
+          if(p < goldChance) kind = "gold";
+          else if(p < goldChance + cyanChance) kind = "cyan";
+          else if(p < goldChance + cyanChance + softChance) kind = "soft";
+          else kind = "pink";
+
+          spawnHeart(kind);
+        }
+
+        const nowSec = (performance.now()/1000);
+        if(state.combo > 0 && nowSec - state.lastCatchTime > 2.2){
+          state.combo = Math.max(0, state.combo - 1);
+          state.lastCatchTime = nowSec - 1.8;
+        }
+
+        if(state.tLeft <= 0) finish();
+      }
+
+      if(state.shake > 0){
+        state.shake = Math.max(0, state.shake - dtRaw*3.8);
+        shell.classList.remove("shake");
+        void shell.offsetWidth;
+        shell.classList.add("shake");
+      } else {
+        shell.classList.remove("shake");
+      }
+
+      updateHUD();
+      requestAnimationFrame(loop);
+    }
+
+    // =========================
+    //  Start / Finish / Home
+    // =========================
+    function startGame(seconds, practice=false){
+      resize();
+      spawnStarField();
+
+      basket.x = W/2;
+      basket.targetX = W/2;
+
+      resetGame(seconds, practice);
+      state.running = true;
+
+      intro.style.display = "none";
+      end.classList.remove("show");
+      closeModal();
+
+      modeText.textContent = practice ? "PRACTICE" : "PLAY";
+      spawnBurst(W*0.52, H*0.45, 26);
+    }
+
+    function goHome(){
+      state.running = false;
+      resetGame(45, false);
+      end.classList.remove("show");
+      intro.style.display = "grid";
+      closeModal();
+      modeText.textContent = "READY";
+      spawnBurst(W*0.5, H*0.45, 18);
+    }
+
+    function finish(){
+      state.running = false;
+      modeText.textContent = "FINISH";
+
+      const s = Math.floor(state.score);
+      finalScore.textContent = `Score: ${s.toLocaleString("id-ID")} 💘`;
+
+      let tier = "";
+      if(s >= 12000) tier = "LEGENDARY LOVE";
+      else if(s >= 8000) tier = "ULTRA SWEET";
+      else if(s >= 5000) tier = "SO ROMANTIS";
+      else if(s >= 2500) tier = "CUTE LOVE";
+      else tier = "WARM START";
+
+      const msg = `Untuk ${COUPLE_NAME}: hari ini kamu nangkep banyak hati,
+dan jujur… aku juga “ketangkep” sama cara kamu bikin dunia jadi lebih lembut. 💗`;
+
+      finalMsg.textContent = `${tier} — ${msg}`;
+
+      stats.innerHTML =
+        `Caught: <b>${state.caught}</b> • Miss: <b>${state.miss}</b><br/>` +
+        `Tip: coba incar <b>GOLD</b> buat slow-mo, dan jaga combo biar skor “meledak”.`;
+
+      end.classList.add("show");
+
+      for(let i=0;i<5;i++){
+        setTimeout(()=>spawnBurst(W*rand(0.25,0.75), H*rand(0.25,0.6), 34), i*160);
+      }
+    }
+
+    // =========================
+    //  Buttons
+    // =========================
+    btnStart.addEventListener("click", ()=> startGame(45, false));
+    btnPractice.addEventListener("click", ()=> startGame(10, true));
+    btnRestart.addEventListener("click", ()=> startGame(45, false));
+    btnHome.addEventListener("click", goHome);
+
+    btnMsgsHome.addEventListener("click", ()=>{
+      rebuildSelect();
+      openModal();
+    });
+
+    btnShare.addEventListener("click", async ()=>{
+      const s = Math.floor(state.score);
+      const text =
+`Untuk ${COUPLE_NAME} 💘
+Aku bikin mini-game kecil ini khusus buat kamu.
+Skor terakhir: ${s.toLocaleString("id-ID")}.
+
+“Kalau cinta itu permainan,
+aku tetap milih jadi orang yang nangkepin hatimu—berulang kali.” 💗`;
+
+      try{
+        await navigator.clipboard.writeText(text);
+        btnShare.textContent = "Copied! ✅";
+        setTimeout(()=>btnShare.textContent="Copy Pesan Romantis 📋", 1200);
+      }catch{
+        alert(text);
+      }
+    });
+
+    // =========================
+    //  Init
+    // =========================
+    function init(){
+      resize();
+      spawnStarField();
+      basket.x = W/2;
+      basket.targetX = W/2;
+      resetGame(45,false);
+      rebuildSelect();
+      requestAnimationFrame(loop);
+    }
+    init();
+
+    // =========================
+    //  3D tilt effect
+    // =========================
+    window.addEventListener("pointermove", (e)=>{
+      const dx = (e.clientX / window.innerWidth) - 0.5;
+      const dy = (e.clientY / window.innerHeight) - 0.5;
+      const rotY = dx * 6;
+      const rotX = -dy * 6;
+      shell.style.transform = `rotateX(${rotX}deg) rotateY(${rotY}deg)`;
+    }, { passive:true });
+
+    window.addEventListener("pointerleave", ()=>{
+      shell.style.transform = `rotateX(0deg) rotateY(0deg)`;
+    });
+  </script>
+</body>
+</html>
